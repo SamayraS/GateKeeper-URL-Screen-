@@ -1,112 +1,55 @@
-# GateKeeper URL Screen 
-The gate between you and malicious websites.
+# GateKeeper URL Screen: Real-Time Phishing Detection System
 
-GateKeeper URL Screen is a **real-time phishing detection system** that leverages **machine learning** to protect users from malicious websites. Unlike traditional blacklist-based methods that struggle against zero-hour phishing attacks, GateKeeper analyzes the **lexical, structural, and domain-based features of a URL** to make intelligent, adaptive decisions.
+GateKeeper URL Screen is a **real-time phishing detection system** that leverages machine learning to protect users from malicious websites. Unlike traditional blacklist-based methods, this system analyzes the lexical, structural, and domain-based features of a URL to make intelligent, adaptive decisions. The final model, **CatBoost**, is deployed to provide a robust and user-friendly platform for instant URL checks.
 
-Built with **CatBoost** as the final classifier and deployed with a **Streamlit interface**, GateKeeper provides a user-friendly, interactive platform where URLs can be checked instantly for legitimacy. The tool is suitable for **individual users, organizations, and browser integration**, making phishing protection both **accessible and effective**.
 
-## 🚀 Key Features
 
-- **Real-time URL Analysis**: Instant phishing detection for any website URL
-- **Machine Learning Powered**: Uses advanced CatBoost algorithm for superior accuracy
-- **Batch Processing**: Upload CSV files to check multiple URLs at once
-- **Adjustable Sensitivity**: Customize detection thresholds based on your security needs
-- **Transparent Results**: SHAP-powered explanations for model decisions
-- **Comprehensive Visualizations**: Understand the data and model performance
-- **User-Friendly Interface**: Streamlit web app accessible to technical and non-technical users
 
-## 📊 Dataset
+## Technical Workflow & Methodology
 
-GateKeeper is trained on the **"Phishing Websites Dataset" (Kaggle)** containing **11,430 URLs** with **30 engineered features**.
+### 1. Data Ingestion & Preprocessing
 
-Features span multiple categories:
+The project is built on the **"Phishing Websites Dataset"** from Kaggle, containing **11,430 URLs** and **30 engineered features**. The preprocessing pipeline was crucial for model training:
 
-- **Address bar-based** – e.g., IP usage, length of URL, presence of subdomains
-- **Abnormal-based** – e.g., external requests, suspicious anchors, form handling
-- **HTML & JavaScript-based** – e.g., pop-ups, iFrames, right-click disabling
-- **Domain-based** – e.g., DNS record presence, domain age, Google index
+1.  **Data Cleaning**: Null values and noisy data were removed. The `Index` column was dropped.
+2.  **Feature Redundancy Reduction**: Highly correlated features (correlation > **0.9**) were identified and dropped to prevent multicollinearity and improve model generalization.
+3.  **Feature Scaling**: Standard scaling was applied to all features. This step was critical for distance-based models like **K-Nearest Neighbors (KNN)** and **Support Vector Classifier (SVC)**, which are sensitive to the magnitude of feature values.
 
-Labels:
-- **Phishing (1)**
-- **Legitimate (-1)**
 
-For robustness, highly correlated features (correlation > 0.9) were dropped, improving generalization.
 
-## ⚙️ System Workflow
+### 2. Model Training and Evaluation
 
-1. **Preprocessing**
-   - Cleaning null and noisy values
-   - Feature redundancy reduction
-   - Scaling for distance-based models (KNN, SVC)
+A rigorous benchmarking process was conducted by training a diverse set of classifiers to identify the most effective model. The dataset was split into training and validation sets using **stratified sampling** to maintain the original class distribution.
 
-2. **Training and Validation**
-   - Train/test split with stratification
-   - Cross-validation for stable performance metrics
-   - Model comparison across multiple classifiers
+-   **Hyperparameter Tuning**: Key models, including the **Support Vector Classifier**, underwent hyperparameter tuning to optimize their performance and prevent overfitting, thereby ensuring robust predictions on unseen data.
 
-3. **Deployment**
-   - Final model integrated into a **Streamlit web app**
-   - Real-time URL input and prediction
-   - Batch CSV upload for multiple URL checks
-   - Clear user output:
-     - ✅ "Website is safe to use"
-     - ❌ "Website is not safe to use"
 
-## 🤖 Algorithms Implemented
 
-For comparative analysis, the following models were trained and benchmarked:
 
-- Logistic Regression
-- Decision Tree
-- Random Forest
-- K-Nearest Neighbor (with scaling)
-- Support Vector Classifier (with scaling & tuning)
-- Naïve Bayes
-- Multi-Layer Perceptron
-- Gradient Boosting
-- XGBoost
-- **CatBoost** 🏆
+## 3. Model Performance & Comparison
 
-After extensive evaluation, **CatBoost consistently outperformed all others**, delivering the highest **F1-score, accuracy, and stability**. Thus, **CatBoost was selected as the final training model** for deployment.
+The following table presents the key performance metrics from the validation set for the trained classifiers. This benchmarking process was fundamental to selecting the final production model.
 
-## 📈 Visualization Enhancements
+| Model | Accuracy | F1-Score | Precision | Recall |
+| :--- | :--- | :--- | :--- | :--- |
+| Logistic Regression | 92.4% | 92.2% | 95.8% | 88.8% |
+| Decision Tree | 96.2% | 96.3% | 96.1% | 96.5% |
+| Random Forest | 97.2% | 97.3% | 97.4% | 97.2% |
+| **CatBoost** 🏆 | **97.3%** | **97.3%** | **97.3%** | **97.3%** |
+| K-Neighbors | 95.9% | 95.7% | 96.1% | 95.3% |
+| Gradient Boosting | 95.7% | 95.6% | 96.6% | 94.6% |
 
-To ensure transparency and trust, GateKeeper integrates **powerful visualization tools** that are not just cosmetic, but highly insightful:
 
-- **Feature Correlation Heatmap** – Reveals redundancy, guiding feature pruning
-- **Distribution Plots** – Help understand how key features differ across classes
-- **Class Balance Chart** – Shows the ratio of phishing vs legitimate URLs
-- **Confusion Matrix Heatmaps** – Clearly visualize false positives and false negatives
-- **ROC Curves & AUC Scores** – Benchmark model discriminative power
-- **Train vs Test Performance Charts** – Detect overfitting at a glance
 
-These visualizations provide **actionable insights** for analysts and enhance **user confidence** by making the decision-making process more transparent.
 
-## 🏆 Why CatBoost?
+## 4. Conclusion & Key Learnings
 
-CatBoost emerged as the best classifier because it:
+This project successfully demonstrates an end-to-end machine learning pipeline for a practical cybersecurity application. The key learning points include:
 
-- Achieved the **highest F1-score** across validation runs
-- Balanced accuracy with **low false positive rates**
-- Required minimal feature engineering while handling categorical-like URL features effectively
-- Generalized better on unseen test data compared to Gradient Boosting and Random Forest
+-   **The Power of Preprocessing**: The project underscored that effective data cleaning, feature engineering, and scaling are foundational steps that have a profound impact on a model's performance and stability. A well-prepared dataset is often more critical than the choice of a complex algorithm.
 
-This makes CatBoost not just an experimental success but a **practical production-ready choice**.
+-   **Model Benchmarking**: Training and comparing a diverse range of algorithms is essential to identify the most suitable one for the task. The project revealed that while simpler models perform well, advanced ensemble methods like CatBoost consistently provide superior accuracy and robust performance.
 
-## 🌐 Streamlit Interface
-
-To maximize accessibility, GateKeeper is deployed with **Streamlit**, offering:
-
-- A clean web-based interface
-- Instant **URL check** functionality
-- **Feature importance visualization (via SHAP)** for explainability
-
-This ensures that GateKeeper is not only accurate but also **easy and engaging to use**, making the tool accessible and trustworthy for non-technical users.
-
-## 🔮 Future Enhancements
-
-- Browser extension for real-time protection
-- API endpoint for integration with other services
-- Expanded feature set including page content analysis
-- Real-time learning from new phishing examples
-- Multi-language support
+-   **Practical Application**: The project's outcome is a deployable system that can provide **real-time protection** against phishing attacks, a significant step up from traditional rule-based methods.
+  
+-   **Production-Ready Choice**:  The selection of CatBoost was not solely based on its slightly higher accuracy. Its ability to effectively handle categorical features without extensive manual preprocessing and its robust performance on unseen data made it a practical and production-ready choice for deployment. The project confirms that the final model choice should balance performance with practical considerations for real-world application.
